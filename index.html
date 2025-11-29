@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>水母报告</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: "Helvetica Neue", Helvetica, Arial, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }
+        body { background-color: #f5f5f5; padding: 10px; font-size: 14px; line-height: 1.5; }
+        .container { width: 100%; background: #ffffff; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); overflow: hidden; }
+        .top-photo { position: relative; height: 120px; background-image: url("https://pan.imgbed.link/file/290371"); background-size: cover; background-position: center; padding: 0; margin: 0; display: flex; align-items: center; padding: 0 15px; }
+        .report-title { font-size: 20px; color: #ffffff; font-weight: 600; text-shadow: 0 1px 2px rgba(0,0,0,0.3); margin-right: auto; }
+        .share-btn { font-size: 14px; color: #ffffff; background: none; border: 1px solid #ffffff; border-radius: 4px; padding: 4px 10px; cursor: pointer; display: flex; align-items: center; }
+        .share-btn::after { content: ">"; margin-left: 5px; font-size: 16px; }
+        .company-name { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); font-size: 18px; color: #333333; font-weight: 600; padding: 6px 14px; background-color: rgba(255,255,255,0.8); border: 1px solid #ddd; border-radius: 4px 4px 0 0; border-bottom: none; width: calc(100% - 40px); max-width: 500px; text-align: center; }
+        .tab-container { position: relative; border-bottom: 1px solid #eee; padding-top: 0; margin-top: 0; }
+        .tab-nav { display: flex; overflow-x: auto; white-space: nowrap; -webkit-overflow-scrolling: touch; padding-bottom: 1px; }
+        .tab-nav::-webkit-scrollbar { display: none; }
+        .tab-item { padding: 12px 18px; font-size: 14px; color: #666666; cursor: pointer; flex-shrink: 0; transition: color 0.2s ease; }
+        .tab-item.active { color: #2f54eb; font-weight: 500; }
+        .tab-indicator { position: absolute; bottom: -1px; height: 2px; background-color: #2f54eb; transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); }
+        .content { padding: 15px; }
+        .section { display: none; }
+        .section.active { display: block; }
+        .section-title { font-size: 15px; color: #333333; margin: 0 0 15px 0; padding-left: 10px; border-left: 3px solid #2f54eb; font-weight: 600; }
+        .section-report-time { font-size: 13px; color: #666666; margin: 0 0 12px 0; padding-left: 10px; }
+        .info-grid { margin-bottom: 20px; }
+        .basic-info-item { display: flex; align-items: center; padding: 18px 0; border-bottom: 1px solid #f7f7f7; }
+        .basic-info-label { width: 120px; font-size: 13px; color: #666666; font-weight: 500; text-align: left; }
+        .basic-info-value { flex: 1; font-size: 13px; color: #333333; padding-left: 10px; }
+        .tax-info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0; }
+        .tax-info-item { padding: 10px 0; border-bottom: 1px solid #f7f7f7; }
+        .tax-info-label { font-size: 12px; color: #666666; margin-bottom: 4px; }
+        .tax-info-value { font-size: 13px; color: #333333; word-break: break-word; }
+        .tax-info-value.credit-level { color: #faad14 !important; }
+        .tax-info-value.negative { color: #f5222d !important; }
+        .invoice-info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0; }
+        .invoice-info-item { padding: 10px 0; border-bottom: 1px solid #f7f7f7; }
+        .invoice-info-label { font-size: 12px; color: #666666; margin-bottom: 4px; }
+        .invoice-info-value { font-size: 13px; color: #333333; word-break: break-word; }
+        .invoice-info-value.highlight { color: #2f54eb !important; }
+        .tax-divider { margin: 15px 0; text-align: center; font-size: 12px; color: #999; position: relative; }
+        .tax-divider::before, .tax-divider::after { content: ""; position: absolute; top: 50%; width: 40%; height: 1px; background-color: #eee; }
+        .tax-divider::before { left: 0; }
+        .tax-divider::after { right: 0; }
+        .finance-info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0; margin-top: 15px; }
+        .finance-info-item { padding: 10px 0; border-bottom: 1px solid #f7f7f7; }
+        .finance-info-label { font-size: 12px; color: #666666; margin-bottom: 4px; }
+        .finance-info-value { font-size: 13px; color: #333333; word-break: break-word; }
+        .note-container { border: 1px solid #ddd; border-radius: 4px; padding: 10px; margin: 8px 0 20px 0; display: flex; align-items: center; justify-content: space-between; }
+        .note-text { font-size: 11px; color: #999999; line-height: 1.4; flex: 1; margin-right: 10px; }
+        .view-detail-btn { font-size: 12px; color: #2f54eb; background: none; border: 1px solid #2f54eb; border-radius: 4px; padding: 4px 8px; cursor: pointer; }
+        .data-table { width: 100%; border-collapse: collapse; margin-bottom: 18px; font-size: 12px; }
+        .data-table th { background-color: #fafafa; color: #333333; font-weight: 600; border: 1px solid #eee; padding: 9px 5px; text-align: center; }
+        .data-table td { color: #666666; border: 1px solid #eee; padding: 9px 5px; text-align: center; }
+        .supplier-table th, .supplier-table td {
+            padding: 9px 3px;
+            font-size: 11px;
+        }
+        .copy-btn { background-color: #f5f7fa; border: 1px solid #e4e9f0; border-radius: 4px; color: #666666; font-size: 12px; padding: 2px 8px; margin-left: 6px; cursor: pointer; transition: all 0.2s; }
+        .copy-btn:hover { background-color: #eef2f7; border-color: #d1d9e6; }
+        .copy-btn:active { background-color: #e4e9f0; }
+        .empty-data { color: #999999; }
+        .copy-toast { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background-color: rgba(0,0,0,0.7); color: #fff; padding: 10px 20px; border-radius: 4px; font-size: 14px; display: none; z-index: 100; }
+        .section-img { width: 100%; margin-top: 15px; border-radius: 4px; }
+        .penalty-modal, .path-modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.7); z-index: 1000; display: none; align-items: center; justify-content: center; }
+        .modal-content { background-color: #fff; border-radius: 8px; padding: 20px; width: 90%; max-width: 500px; position: relative; }
+        .modal-text { font-size: 13px; color: #333; line-height: 1.6; margin-bottom: 30px; }
+        .modal-img { width: 100%; border-radius: 4px; margin-bottom: 20px; }
+        .close-modal { position: absolute; bottom: 15px; right: 20px; background-color: #2f54eb; color: #fff; border: none; border-radius: 4px; padding: 6px 12px; cursor: pointer; font-size: 12px; }
+        .penalty-btn { background-color: #2f54eb; color: #fff; border: none; border-radius: 4px; padding: 4px 8px; cursor: pointer; font-size: 11px; }
+        .social-security-table {
+            width: 100%;
+            margin: 10px 0;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+        .social-security-table th {
+            background-color: #f0f7ff;
+            color: #333;
+            padding: 8px 5px;
+            border: 1px solid #e0e0e0;
+            text-align: center;
+        }
+        .social-security-table td {
+            padding: 12px 5px;
+            border: 1px solid #e0e0e0;
+            text-align: center;
+            font-size: 14px;
+        }
+        .social-security-note {
+            border: 2px solid #40a9ff;
+            border-radius: 6px;
+            padding: 10px;
+            margin: 10px 0 20px 0;
+            background-color: #f7fbff;
+            font-size: 12px;
+            line-height: 1.6;
+            color: #333;
+        }
+        .social-security-footer {
+            font-size: 11px;
+            color: #666;
+            margin-top: 5px;
+            padding-left: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="top-photo">
+            <div class="report-title">税票分析报告</div>
+            <button class="share-btn" id="shareBtn">转发报告</button>
+            <div class="company-name">东莞市永浩电子有限公司</div>
+        </div>
+        <div class="tab-container">
+            <div class="tab-nav">
+                <span class="tab-item active" data-tab="basic">基本信息</span>
+                <span class="tab-item" data-tab="tax">纳税信息</span>
+                <span class="tab-item" data-tab="invoice">发票信息</span>
+                <span class="tab-item" data-tab="supplier">供应商信息</span>
+            </div>
+            <div class="tab-indicator" style="width: 72px; left: 0;"></div>
+        </div>
+        <div class="content">
+            <div class="section active" id="basic">
+                <div class="section-title">基本信息</div>
+                <div class="section-report-time">报告创建时间：2025-11-29</div>
+                <div class="info-grid">
+                    <div class="basic-info-item">
+                        <div class="basic-info-label">企业名称</div>
+                        <div class="basic-info-value">东莞市永浩电子有限公司 <button class="copy-btn" data-copy="东莞市永浩电子有限公司">复制</button></div>
+                    </div>
+                    <div class="basic-info-item">
+                        <div class="basic-info-label">当前法人姓名</div>
+                        <div class="basic-info-value">唐巍 <button class="copy-btn" data-copy="唐巍">复制</button></div>
+                    </div>
+                    <div class="basic-info-item">
+                        <div class="basic-info-label">法人年龄（岁）</div>
+                        <div class="basic-info-value empty-data">暂无信息</div>
+                    </div>
+                    <div class="basic-info-item">
+                        <div class="basic-info-label">法人占股比例</div>
+                        <div class="basic-info-value">80%</div>
+                    </div>
+                    <div class="basic-info-item">
+                        <div class="basic-info-label">成立日期</div>
+                        <div class="basic-info-value">2013-09-03</div>
+                    </div>
+                    <div class="basic-info-item">
+                        <div class="basic-info-label">统一信用代码</div>
+                        <div class="basic-info-value">91441900077885599U <button class="copy-btn" data-copy="91441900077885599U">复制</button></div>
+                    </div>
+                    <div class="basic-info-item">
+                        <div class="basic-info-label">行业分类</div>
+                        <div class="basic-info-value">供应用仪器仪表制造</div>
+                    </div>
+                    <div class="basic-info-item">
+                        <div class="basic-info-label">注册类型</div>
+                        <div class="basic-info-value">其他有限责任公司</div>
+                    </div>
+                    <div class="basic-info-item">
+                        <div class="basic-info-label">注册区域</div>
+                        <div class="basic-info-value">东莞市常平镇上塘村江冲路</div>
+                    </div>
+                </div>
+
+                <div class="section-title" style="font-size: 14px; margin-top: 20px;">最近一次社保缴费记录</div>
+                <table class="social-security-table">
+                    <tr>
+                        <th>社保人数<//th>
+                        <th>应缴费额(元)</th>
+                    </tr>
+                    <tr>
+                        <td>22</td>
+                        <td>16808</td>
+                    </tr>
+                </table>
+                <div class="social-security-note">
+                    社保人数和应缴费额的值取的是职工基本养老保险(单位缴纳人数及金额)
+                </div>
+                <div class="social-security-footer">
+                    * 数据来源：东莞市社会保险基金管理局最新缴费记录
+                </div>
+
+                <div class="section-title" style="font-size: 14px; margin-top: 20px;">股东明细</div>
+                <table class="data-table">
+                    <tr>
+                        <th>股东名称</th>
+                        <th>参股比例</th>
+                    </tr>
+                    <tr>
+                        <td>唐巍</td>
+                        <td>80.0%</td>
+                    </tr>
+                    <tr>
+                        <td>尹红梅</td>
+                        <td>20.0%</td>
+                    </tr>
+                </table>
+
+                <div class="section-title" style="font-size: 14px; margin-top: 20px;">法人/股东变更</div>
+                <table class="data-table">
+                    <tr>
+                        <th>变更类型</th>
+                        <th>变更时间</th>
+                        <th>变更前</th>
+                        <th>变更后</th>
+                    </tr>
+                    <tr>
+                        <td>法定代表人变更</td>
+                        <td>2025-11-04</td>
+                        <td>尹红梅</td>
+                        <td>唐巍</td>
+                    </tr>
+                </table>
+
+                <div class="section-title" style="font-size: 14px; margin-top: 20px;">银税互动授权记录</div>
+                <table class="data-table">
+                    <tr>
+                        <th>银行名称</th>
+                        <th>申请时间</th>
+                        <th>状态</th>
+                    </tr>
+                    <tr>
+                        <td>平安银行</td>
+                        <td>2025-10-23</td>
+                        <td>涉税信息已调取</td>
+                    </tr>
+                    <tr>
+                        <td>招商银行</td>
+                        <td>2024-12-14</td>
+                        <td>涉税信息已调取</td>
+                    </tr>
+                    <tr>
+                        <td>中国建设银行</td>
+                        <td>2024-12-14</td>
+                        <td>涉税信息已调取</td>
+                    </tr>
+                    <tr>
+                        <td>中国农业银行</td>
+                        <td>2024-12-14</td>
+                        <td>授信失败</td>
+                    </tr>
+                    <tr>
+                        <td>深圳前海微众银行</td>
+                        <td>2024-07-08</td>
+                        <td>授信失败</td>
+                    </tr>
+                    <tr>
+                        <td>广发银行</td>
+                        <td>2024-04-15</td>
+                        <td>授信失败</td>
+                    </tr>
+                    <tr>
+                        <td>中国民生银行</td>
+                        <td>2024-03-29</td>
+                        <td>授信失败</td>
+                    </tr>
+                    <tr>
+                        <td>中国农业银行</td>
+                        <td>2024-02-02</td>
+                        <td>授信失败</td>
+                    </tr>
+                    <tr>
+                        <td>中国民生银行</td>
+                        <td>2024-02-01</td>
+                        <td>授信失败</td>
+                    </tr>
+                    <tr>
+                        <td>深圳前海微众银行</td>
+                        <td>2024-01-22</td>
+                        <td>授信失败</td>
+                    </tr>
+                    <tr>
+                        <td>招商银行</td>
+                        <td>2024-01-22</td>
+                        <td>授信失败</td>
+                    </tr>
+                    <tr>
+                        <td>平安银行</td>
+                        <td>2023-05-31</td>
+                        <td>授信终止</td>
+                    </tr>
+                    <tr>
+                        <td>天津金城银行</td>
+                        <td>2022-09-14</td>
+                        <td>授信终止</td>
+                    </tr>
+                </table>
+
+                <img src="https://pan.imgbed.link/file/289718" alt="企业信息相关图片" class="section-img">
+            </div>
+
+            <div class="section" id="tax">
+                <div class="section-title">纳税信息</div>
+                <div class="tax-info-grid">
+                    <div class="tax-info-item">
+                        <div class="tax-info-label">纳税信用等级</div>
+                        <div class="tax-info-value">A</div>
+                    </div>
+                    <div class="tax-info-item">
+                        <div class="tax-info-label">近12月增税销售额（元）</div>
+                        <div class="tax-info-value">46,263,350</div>
+                    </div>
+                    <div class="tax-info-item">
+                        <div class="tax-info-label">纳税人种类</div>
+                        <div class="tax-info-value">一般纳税人</div>
+                    </div>
+                    <div class="tax-info-item">
+                        <div class="tax-info-label">近24月增税销售额（元）</div>
+                        <div class="tax-info-value">87,494,505</div>
+                    </div>
+                    <div class="tax-info-item">
+                        <div class="tax-info-label">当前欠税余额(元)</div>
+                        <div class="tax-info-value">无</div>
+                    </div>
+                    <div class="tax-info-item">
+                        <div class="tax-info-label">近12月完税总额(元)</div>
+                        <div class="tax-info-value">531,255</div>
+                    </div>
+                    <div class="tax-info-item">
+                        <div class="tax-info-label">近三个月滞纳金金额(元)</div>
+                        <div class="tax-info-value">无</div>
+                    </div>
+                    <div class="tax-info-item">
+                        <div class="tax-info-label">近24月征税应纳额(元)</div>
+                        <div class="tax-info-value">1,093,943</div>
+                    </div>
+                    <div class="tax-info-item">
+                        <div class="tax-info-label">近12个月滞纳金金额(元)</div>
+                        <div class="tax-info-value">无</div>
+                    </div>
+                    <div class="tax-info-item">
+                        <div class="tax-info-label">近12个月0申报月数(月)</div>
+                        <div class="tax-info-value">0</div>
+                    </div>
+                    <div class="tax-info-item">
+                        <div class="tax-info-label">近12个月滞纳金次数0纳税申报月数(月)</div>
+                        <div class="tax-info-value">3</div>
+                    </div>
+                    <div class="tax-info-item">
+                        <div class="tax-info-label">近12月最长连续</div>
+                        <div class="tax-info-value">0</div>
+                    </div>
+
+                </div>
+
+                <div class="tax-divider">以上数据不含本月</div>
+
+                <div class="section-title" style="margin-top: 20px;">财报信息</div>
+                <div class="finance-info-grid">
+                    <div class="finance-info-item">
+                        <div class="finance-info-label">资产金额（去年年报）</div>
+                        <div class="finance-info-value">29589739.93</div>
+                    </div>
+                    <div class="finance-info-item">
+                        <div class="finance-info-label">负债率（去年年报）</div>
+                        <div class="finance-info-value negative">84.00%</div>
+                    </div>
+                    <div class="finance-info-item">
+                        <div class="finance-info-label">营业利润额（去年年报）</div>
+                        <div class="finance-info-value">1293925.82</div>
+                    </div>
+                    <div class="finance-info-item">
+                        <div class="finance-info-label">营业净利率（去年年报）</div>
+                        <div class="finance-info-value">3.00%</div>
+                    </div>
+                </div>
+
+                <div class="section-title" style="margin-top: 20px;">滞纳金情况</div>
+                <table class="data-table">
+                    <tr>
+                        <th>滞纳金时间</th>
+                        <th>滞纳金金额(元)</th>
+                    </tr>
+                    <tr>
+                        <td>2023-02-16</td>
+                        <td>0.01</td>
+                    </tr>
+                    <tr>
+                        <td>2024-11-15</td>
+                        <td>1.88</td>
+                    </tr>
+                    <tr>
+                        <td>2024-11-15</td>
+                        <td>2.35</td>
+                    </tr>
+                    <tr>
+                        <td>2024-11-15</td>
+                        <td>3.7</td>
+                    </tr>
+                    <tr>
+                        <td>2023-02-16</td>
+                        <td>0.12</td>
+                    </tr>
+                    <tr>
+                        <td>2023-02-16</td>
+                        <td>0.21</td>
+                    </tr>
+                    <tr>
+                        <td>2023-02-16</td>
+                        <td>4.8</td>
+                    </tr>
+                    <tr>
+                        <td>2023-02-16</td>
+                        <td>8.21</td>
+                    </tr>
+                </table>
+
+                <div class="note-container">
+                    <div class="note-text">税务逾期和滞纳金是企业注册地区税局记录生成的（如有记录，可自行登录当地电子税务局看到），我方无法修改，报告内容仅供参考，不能用于任何用途。</div>
+                    <button class="view-detail-btn" id="pathBtn1">查看详细路径</button>
+                </div>
+
+                <div class="section-title" style="margin-top: 20px;">税务处罚</div>
+                <table class="data-table">
+                    <tr>
+                        <th>登记日期</th>
+                        <th>违法违章信息</th>
+                        <th>违法违章状态</th>
+                        <th>详细信息</th>
+                    </tr>
+                    <tr>
+                        <td>2023-05-19</td>
+                        <td>2023-…</td>
+                        <td>责令限期缴纳税款</td>
+                        <td><button class="penalty-btn" id="penaltyBtn">查看</button></td>
+                    </tr>
+                </table>
+
+                <div class="note-container">
+                    <div class="note-text">税务逾期记录可自行前往电子税务局-税务数字账户-账户查询-违法违章信息查询中将状态选为全部，即可查到对应记录。</div>
+                    <button class="view-detail-btn" id="pathBtn2">查看详细路径</button>
+                </div>
+
+                <div class="section-title">近三年纳税信息完税表(元)</div>
+                <table class="data-table">
+                    <tr>
+                        <th>月份</th>
+                        <th>2023</th>
+                        <th>2024</th>
+                        <th>2025</th>
+                    </tr>
+                    <tr><td>1月</td><td>50909</td><td>11352</td><td>27972</td></tr>
+                    <tr><td>2月</td><td>28514</td><td>49582</td><td>53147</td></tr>
+                    <tr><td>3月</td><td>40364</td><td>50712</td><td>45998</td></tr>
+                    <tr><td>4月</td><td>46767</td><td>53815</td><td>51823</td></tr>
+                    <tr><td>5月</td><td>51118</td><td>49807</td><td>48072</td></tr>
+                    <tr><td>6月</td><td>16481</td><td>67535</td><td>54878</td></tr>
+                    <tr><td>7月</td><td>19927</td><td>31242</td><td>50833</td></tr>
+                    <tr><td>8月</td><td>15595</td><td>41447</td><td>53020</td></tr>
+                    <tr><td>9月</td><td>22211</td><td>59389</td><td>46172</td></tr>
+                    <tr><td>10月</td><td>20276</td><td>51538</td><td>21524</td></tr>
+                    <tr><td>11月</td><td>43561</td><td>56991</td><td>24672</td></tr>
+                    <tr><td>12月</td><td>39278</td><td>53144</td><td>0</td></tr>
+                    <tr><td>年度汇总</td><td>395001</td><td>576554</td><td>478111</td></tr>
+                </table>
+
+                <img src="https://pan.imgbed.link/file/289718" alt="纳税信息相关图片" class="section-img">
+            </div>
+
+            <div class="section" id="invoice">
+                <div class="section-title">发票信息</div>
+                <div class="invoice-info-grid">
+                    <div class="invoice-info-item">
+                        <div class="invoice-info-label">近45日是否有开票记录</div>
+                        <div class="invoice-info-value ">有</div>
+                    </div>
+                    <div class="invoice-info-item">
+                        <div class="invoice-info-label">近一个月开票金额(元)</div>
+                        <div class="invoice-info-value">3,232,867</div>
+                    </div>
+                    <div class="invoice-info-item">
+                        <div class="invoice-info-label">近3个月开票环比增长率</div>
+                        <div class="invoice-info-value">10.464%</div>
+                    </div>
+                    <div class="invoice-info-item">
+                        <div class="invoice-info-label">近3个月开票金额(元)</div>
+                        <div class="invoice-info-value">11,866,841</div>
+                    </div>
+                    <div class="invoice-info-item">
+                        <div class="invoice-info-label">近6个月开票环比增长率</div>
+                        <div class="invoice-info-value">11.5463%</div>
+                    </div>
+                    <div class="invoice-info-item">
+                        <div class="invoice-info-label">近6月开票金额(元)</div>
+                        <div class="invoice-info-value">22,609,472</div>
+                    </div>
+                    <div class="invoice-info-item">
+                        <div class="invoice-info-label">近12月开票环比增长率</div>
+                        <div class="invoice-info-value">12.5518%</div>
+                    </div>
+                    <div class="invoice-info-item">
+                        <div class="invoice-info-label">近12个月开票金额(元)</div>
+                        <div class="invoice-info-value">46,263,350</div>
+                    </div>
+                    <div class="invoice-info-item">
+                        <div class="invoice-info-label">近3个月下游客户统计</div>
+                        <div class="invoice-info-value">43</div>
+                    </div>
+                    <div class="invoice-info-item">
+                        <div class="invoice-info-label">近24个月开票金额(元)</div>
+                        <div class="invoice-info-value">87,494,505</div>
+                    </div>
+                    <div class="invoice-info-item">
+                        <div class="invoice-info-label">近12月下游客户数量(家)</div>
+                        <div class="invoice-info-value">73</div>
+                    </div>
+                    <div class="invoice-info-item">
+                        <div class="invoice-info-label">近12个月下游开票张数</div>
+                        <div class="invoice-info-value">438</div>
+                    </div>
+                    <div class="invoice-info-item">
+                        <div class="invoice-info-label">近12个月作废发票数量占比</div>
+                        <div class="invoice-info-value">--%</div>
+                    </div>
+                    <div class="invoice-info-item">
+                        <div class="invoice-info-label">近12月月均开票金额增长率</div>
+                        <div class="invoice-info-value">19.55%</div>
+                    </div>
+                    <div class="invoice-info-item">
+                        <div class="invoice-info-label">近12月红冲发票张数占比</div>
+                        <div class="invoice-info-value">3.4247%</div>
+                    </div>
+                    <div class="invoice-info-item">
+                        <div class="invoice-info-label">近12个月红冲金额占比</div>
+                        <div class="invoice-info-value">3.4978%</div>
+                    </div>
+                    <div class="invoice-info-item">
+                        <div class="invoice-info-label">近12个月最长连续断票月数</div>
+                        <div class="invoice-info-value">0</div>
+                    </div>
+                    <div class="invoice-info-item">
+                        <div class="invoice-info-label">近12个月断票月数(不含2月份)</div>
+                        <div class="invoice-info-value">0</div>
+                    </div>
+                    <div class="invoice-info-item">
+                        <div class="invoice-info-label">近12个月最大连续未开票间隔天数（销项）</div>
+                        <div class="invoice-info-value">20</div>
+                    </div>
+                </div>
+
+                <div class="tax-divider">以上数据不含本月</div>
+
+                <div class="section-title" style="margin-top: 20px;">近三年开票信息报表（元）</div>
+                <table class="data-table">
+                    <tr>
+                        <th>月份</th>
+                        <th>2023</th>
+                        <th>2024</th>
+                        <th>2025</th>
+                    </tr>
+                    <tr><td>1月</td><td>4448380</td><td>3192831</td><td>3777881</td></tr>
+                    <tr><td>2月</td><td>2308007</td><td>3500474</td><td>3953768</td></tr>
+                    <tr><td>3月</td><td>4795185</td><td>3497843</td><td>3194292</td></tr>
+                    <tr><td>4月</td><td>3009252</td><td>3673950</td><td>3331674</td></tr>
+                    <tr><td>5月</td><td>2738625</td><td>3417083</td><td>3447554</td></tr>
+                    <tr><td>6月</td><td>2883045</td><td>3554619</td><td>3423494</td></tr>
+                    <tr><td>7月</td><td>4570522</td><td>3259282</td><td>3654713</td></tr>
+                    <tr><td>8月</td><td>2856985</td><td>3311501</td><td>3664424</td></tr>
+                    <tr><td>9月</td><td>2957093</td><td>3615469</td><td>3797220</td></tr>
+                    <tr><td>10月</td><td>3092969</td><td>3769965</td><td>4836754</td></tr>
+                    <tr><td>11月</td><td>2911834</td><td>3577884</td><td>3232867</td></tr>
+                    <tr><td>12月</td><td>2860249</td><td>3948703</td><td>0</td></tr>
+                    <tr><td>年度汇总</td><td>39432152</td><td>42319609</td><td>42314647</td></tr>
+                </table>
+
+                <img src="https://pan.imgbed.link/file/289718" alt="发票信息相关图片" class="section-img">
+            </div>
+
+            <div class="section" id="supplier">
+                <div class="section-title">供应商信息</div>
+                
+                <div class="section-title" style="font-size: 14px; margin-top: 20px;">近一年前十供应商信息</div>
+                <table class="data-table supplier-table">
+                    <tr>
+                        <th>排名</th>
+                        <th>供应商名称</th>
+                        <th>采购额(元)</th>
+                        <th>金额占比(%)</th>
+                        <th>是否关联方</th>
+                    </tr>
+                    <tr>
+                        <td>1</td>
+                        <td>深圳市永利电镀制品有限公司</td>
+                        <td>4202065.10</td>
+                        <td>9.3379</td>
+                        <td>否</td>
+                    </tr>
+                    <tr>
+                        <td>2</td>
+                        <td>遂宁欧菲斯电子科技有限公司</td>
+                        <td>3626600</td>
+                        <td>8.0591</td>
+                        <td>否</td>
+                    </tr>
+                    <tr>
+                        <td>3</td>
+                        <td>深圳马克精密电路有限公司</td>
+                        <td>3043000</td>
+                        <td>6.7622</td>
+                        <td>否</td>
+                    </tr>
+                    <tr>
+                        <td>4</td>
+                        <td>深圳市宝成翔电子有限公司</td>
+                        <td>2664536.6</td>
+                        <td>5.9211</td>
+                        <td>否</td>
+                    </tr>
+                    <tr>
+                        <td>5</td>
+                        <td>东莞市塑瑞塑胶有限公司</td>
+                        <td>2134729.21</td>
+                        <td>4.7438</td>
+                        <td>否</td>
+                    </tr>
+                    <tr>
+                        <td>6</td>
+                        <td>新机(深圳)表面处理科技有限公司</td>
+                        <td>2032000</td>
+                        <td>4.5155</td>
+                        <td>否</td>
+                    </tr>
+                    <tr>
+                        <td>7</td>
+                        <td>东莞市众耀电路东莞市钜康五金材料有限公司</td>
+                        <td>1593800</td>
+                        <td>3.5417</td>
+                        <td>否</td>
+                    </tr>
+                    <tr>
+                        <td>8</td>
+                        <td>东莞市钜康五金材料有限公司</td>
+                        <td>1481983.35</td>
+                        <td>3.2932</td>
+                        <td>否</td>
+                    </tr>
+                    <tr>
+                        <td>9</td>
+                        <td>贵溪鼎荣金属材料有限公司</td>
+                        <td>1221181.31</td>
+                        <td>2.7137</td>
+                        <td>否</td>
+                    </tr>
+                    <tr>
+                        <td>10</td>
+                        <td>深圳市锋创科技有限公司</td>
+                        <td>1086389.48</td>
+                        <td>2.4141</td>
+                        <td>否</td>
+                    </tr>
+                </table>
+
+                <div class="section-title" style="font-size: 14px; margin-top: 20px;">近一年前十销售客户信息</div>
+                <table class="data-table supplier-table">
+                    <tr>
+                        <th>排名</th>
+                        <th>客户名称</th>
+                        <th>销售额(元)</th>
+                        <th>金额占比(%)</th>
+                        <th>是否关联方</th>
+                    </tr>
+                    <tr>
+                        <td>1</td>
+                        <td>惠州炬威电子有限公司</td>
+                        <td>8696570.85</td>
+                        <td>18.797</td>
+                        <td>否</td>
+                    </tr>
+                    <tr>
+                        <td>2</td>
+                        <td>东莞市杰讯电子科技有限公司</td>
+                        <td>3577700</td>
+                        <td>7.7338</td>
+                        <td>否</td>
+                    </tr>
+                    <tr>
+                        <td>3</td>
+                        <td>东莞市富镀电子有限公司</td>
+                        <td>3214000</td>
+                        <td>6.9476</td>
+                        <td>否</td>
+                    </tr>
+                    <tr>
+                        <td>4</td>
+                        <td>深圳市华美兴东莞市锐威精密模具有限公司</td>
+                        <td>3188400</td>
+                        <td>6.8923</td>
+                        <td>否</td>
+                    </tr>
+                    <tr>
+                        <td>5</td>
+                        <td>东莞市锐威精密模具有限公司</td>
+                        <td>2449900</td>
+                        <td>5.2959</td>
+                        <td>否</td>
+                    </tr>
+                    <tr>
+                        <td>6</td>
+                        <td>湖南华美兴泰科技有限责任公司</td>
+                        <td>2222241.54</td>
+                        <td>4.8038</td>
+                        <td>否</td>
+                    </tr>
+                    <tr>
+                        <td>7</td>
+                        <td>惠州市禾信电子有限公司</td>
+                        <td>2137808.4</td>
+                        <td>4.6212</td>
+                        <td>否</td>
+                    </tr>
+                    <tr>
+                        <td>8</td>
+                        <td>东莞市晴达电子有限公司</td>
+                        <td>1874000</td>
+                        <td>4.0510</td>
+                        <td>否</td>
+                    </tr>
+                    <tr>
+                        <td>9</td>
+                        <td>深圳市怡华兴电子有限公司</td>
+                        <td>1796254.41</td>
+                        <td>3.8829</td>
+                        <td>否</td>
+                    </tr>
+                    <tr>
+                        <td>10</td>
+                        <td>东莞桔通电子有限公司</td>
+                        <td>1591700</td>
+                        <td>3.4407</td>
+                        <td>否</td>
+                    </tr>
+                </table>
+
+                <img src="https://pan.imgbed.link/file/289718" alt="供应商信息相关图片" class="section-img">
+            </div>
+        </div>
+    </div>
+    <div class="penalty-modal" id="penaltyModal">
+        <div class="modal-content">
+            <div class="modal-text">
+               详情信息
+<br>登记日期：2023-05-19
+<br>违法违章信息:2023-04-01至2023-04-30逾期未缴纳税款
+<br>违法违章状态名称:责令限期缴纳税款
+<br>限改状态:-
+<br>主要违法事实：责令限期缴纳税款
+            </div>
+            <button class="close-modal" id="closePenalty">关闭</button>
+        </div>
+    </div>
+    <div class="path-modal" id="pathModal1">
+        <div class="modal-content">
+            <img src="https://pan.imgbed.link/file/290277" alt="税务逾期查询路径" class="modal-img">
+            <div class="modal-text">
+                
+            </div>
+            <button class="close-modal" id="closePath1">关闭</button>
+        </div>
+    </div>
+    <div class="path-modal" id="pathModal2">
+        <div class="modal-content">
+            <img src="https://pan.imgbed.link/file/290277" alt="违法违章查询路径" class="modal-img">
+            <div class="modal-text">
+
+            </div>
+            <button class="close-modal" id="closePath2">关闭</button>
+        </div>
+    </div>
+    <div class="copy-toast" id="copyToast">复制成功！</div>
+    <script>
+        const tabItems = document.querySelectorAll('.tab-item');
+        const sections = document.querySelectorAll('.section');
+        const tabIndicator = document.querySelector('.tab-indicator');
+        tabItems.forEach(item => {
+            item.addEventListener('click', function() {
+                tabItems.forEach(tab => tab.classList.remove('active'));
+                this.classList.add('active');
+                const tabId = this.getAttribute('data-tab');
+                sections.forEach(section => {
+                    section.classList.remove('active');
+                    if (section.id === tabId) {
+                        section.classList.add('active');
+                    }
+                });
+                tabIndicator.style.width = `${this.offsetWidth}px`;
+                tabIndicator.style.left = `${this.offsetLeft}px`;
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+        });
+        const copyBtns = document.querySelectorAll('.copy-btn');
+        const copyToast = document.getElementById('copyToast');
+        copyBtns.forEach(btn => {
+            btn.addEventListener('click', function() {
+                const copyText = this.getAttribute('data-copy');
+                navigator.clipboard.writeText(copyText).then(() => {
+                    showToast();
+                }).catch(err => {
+                    console.error('复制失败:', err);
+                });
+            });
+        });
+        const shareBtn = document.getElementById('shareBtn');
+        shareBtn.addEventListener('click', function() {
+            const shareCopyText = "水母报告[东莞市永浩电子有限公司]https://yk158858.github.io/xx/";
+            navigator.clipboard.writeText(shareCopyText).then(() => {
+                showToast();
+            }).catch(err => {
+                console.error('转发复制失败:', err);
+            });
+        });
+        function showToast() {
+            copyToast.style.display = 'block';
+            setTimeout(() => {
+                copyToast.style.display = 'none';
+            }, 1500);
+        }
+        window.addEventListener('load', function() {
+            const activeTab = document.querySelector('.tab-item.active');
+            if (activeTab) {
+                tabIndicator.style.width = `${activeTab.offsetWidth}px`;
+                tabIndicator.style.left = `${activeTab.offsetLeft}px`;
+            }
+        });
+        const penaltyBtn = document.getElementById('penaltyBtn');
+        const penaltyModal = document.getElementById('penaltyModal');
+        const closePenalty = document.getElementById('closePenalty');
+        penaltyBtn.addEventListener('click', function() {
+            penaltyModal.style.display = 'flex';
+        });
+        closePenalty.addEventListener('click', function() {
+            penaltyModal.style.display = 'none';
+        });
+        const pathBtn1 = document.getElementById('pathBtn1');
+        const pathModal1 = document.getElementById('pathModal1');
+        const closePath1 = document.getElementById('closePath1');
+        pathBtn1.addEventListener('click', function() {
+            pathModal1.style.display = 'flex';
+        });
+        closePath1.addEventListener('click', function() {
+            pathModal1.style.display = 'none';
+        });
+        const pathBtn2 = document.getElementById('pathBtn2');
+        const pathModal2 = document.getElementById('pathModal2');
+        const closePath2 = document.getElementById('closePath2');
+        pathBtn2.addEventListener('click', function() {
+            pathModal2.style.display = 'flex';
+        });
+        closePath2.addEventListener('click', function() {
+            pathModal2.style.display = 'none';
+        });
+        window.addEventListener('click', function(e) {
+            if (e.target === penaltyModal) {
+                penaltyModal.style.display = 'none';
+            }
+            if (e.target === pathModal1) {
+                pathModal1.style.display = 'none';
+            }
+            if (e.target === pathModal2) {
+                pathModal2.style.display = 'none';
+            }
+        });
+    </script>
+</body>
+</html>
